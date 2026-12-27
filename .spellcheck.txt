@@ -19,6 +19,7 @@ CRADDLE
 Craddle
 craddle
 dblock
+Dependabot
 descript
 dirname
 downcase
@@ -71,6 +72,7 @@ rtrv
 RuboCop
 rubocop
 RubyGems
+SHAs
 SimpleCov
 Solr
 stemmer
