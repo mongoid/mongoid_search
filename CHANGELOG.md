@@ -1,5 +1,6 @@
 ## 0.6.1 (Next)
 
+* [#163](https://github.com/mongoid/mongoid_search/pull/163): Update danger-pr-comment to 0.4.0 - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ## 0.6.0 (2026/11/24)
@@ -30,5 +31,5 @@
 
 ## 0.3.5 (2018/06/02)
 
-* [#129](https://github.com/mongoid/mongoid_search/pull/128): Add CHANGELOG and Danger - [@rtrv](https://github.com/rtrv).
+* [#129](https://github.com/mongoid/mongoid_search/pull/129): Add CHANGELOG and Danger - [@rtrv](https://github.com/rtrv).
 * [#128](https://github.com/mongoid/mongoid_search/pull/128): Escape regexp special characters - [@chiibis](https://github.com/chiibis).
