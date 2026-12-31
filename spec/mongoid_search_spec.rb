@@ -18,6 +18,7 @@ describe Mongoid::Search do
     Mongoid::Search.stem_keywords = false
     Mongoid::Search.ignore_list   = nil
     Mongoid::Search.stem_proc     = @default_proc
+    Mongoid::Search.allow_empty_search = false
     @product = Product.create brand: 'Apple',
                               name: 'iPhone',
                               unit: 'mobile olé awesome',
@@ -203,6 +204,34 @@ describe Mongoid::Search do
   it 'should return results when a blank search is made when :allow_empty_search is true' do
     Mongoid::Search.allow_empty_search = true
     expect(Product.full_text_search('').size).to eq 1
+  end
+
+  ['!', 'a', '. , ;'].each do |query|
+    it "should return no results when searching for #{query.inspect}, which has no keywords" do
+      expect(Product.full_text_search(query).size).to eq 0
+      expect(Product.full_text_search(query, match: :all).size).to eq 0
+      expect(Product.full_text_search(query, relevant_search: true).size).to eq 0
+    end
+
+    it "should return all results when searching for #{query.inspect} and :allow_empty_search is true" do
+      expect(Product.full_text_search(query, allow_empty_search: true).size).to eq 1
+      expect(Product.full_text_search(query, allow_empty_search: true, relevant_search: true).size).to eq 1
+    end
+  end
+
+  ['', '!'].each do |query|
+    it "should support chaining when searching for #{query.inspect}" do
+      expect(Product.full_text_search(query).asc(:name).to_a).to eq []
+    end
+
+    it "should return an array when searching for #{query.inspect} with relevance" do
+      expect(Product.full_text_search(query, relevant_search: true)).to be_an(Array).and be_empty
+    end
+  end
+
+  it 'should return no results when all words are ignored' do
+    Mongoid::Search.ignore_list = %w[the and]
+    expect(Product.full_text_search('the and').size).to eq 0
   end
 
   it 'should search for embedded documents' do

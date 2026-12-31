@@ -30,12 +30,13 @@ module Mongoid::Search
       options = extract_options(options)
       attr_accessor :relevance if options[:relevant_search].eql? true
 
-      return (options[:allow_empty_search] ? criteria.all : []) if query.blank?
+      keywords = Util.normalize_keywords(query)
+      return empty_search(options) if keywords.empty?
 
       if options[:relevant_search]
-        search_relevant(query, options)
+        search_relevant(keywords, options)
       else
-        search_without_relevance(query, options)
+        query(keywords, options)
       end
     end
 
@@ -89,12 +90,14 @@ module Mongoid::Search
       }
     end
 
-    def search_without_relevance(query, options)
-      query(Util.normalize_keywords(query), options)
+    def empty_search(options)
+      return criteria.all if options[:allow_empty_search]
+
+      options[:relevant_search] ? [] : criteria.none
     end
 
-    def search_relevant(query, options)
-      results_with_relevance(query, options).sort_by { |o| -o['value'] }.map do |r|
+    def search_relevant(keywords, options)
+      results_with_relevance(keywords, options).sort_by { |o| -o['value'] }.map do |r|
         new(r['_id'].merge(relevance: r['value'])) do |o|
           # Need to match the actual object
           o.instance_variable_set('@new_record', false)
@@ -103,9 +106,7 @@ module Mongoid::Search
       end
     end
 
-    def results_with_relevance(query, options)
-      keywords = Mongoid::Search::Util.normalize_keywords(query)
-
+    def results_with_relevance(keywords, options)
       map = %{
           function() {
             var entries = 0;
