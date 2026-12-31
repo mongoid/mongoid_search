@@ -196,6 +196,20 @@ describe Mongoid::Search do
     expect(Product.full_text_search('apple motorola', match: :all).size).to eq 0
   end
 
+  it 'should accept :match as a string' do
+    expect(Product.full_text_search('apple motorola', match: 'any').size).to eq 1
+    expect(Product.full_text_search('apple motorola', match: 'all').size).to eq 0
+  end
+
+  it 'should reject an invalid :match' do
+    expect { Product.full_text_search('apple', match: :none) }.to raise_error(ArgumentError, 'Invalid match :none, expected :any or :all.')
+  end
+
+  it 'should reject an invalid default :match' do
+    Mongoid::Search.match = :some
+    expect { Product.full_text_search('apple') }.to raise_error(ArgumentError, 'Invalid match :some, expected :any or :all.')
+  end
+
   it 'should return no results when a blank search is made' do
     Mongoid::Search.allow_empty_search = false
     expect(Product.full_text_search('').size).to eq 0

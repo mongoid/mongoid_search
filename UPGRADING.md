@@ -14,6 +14,10 @@ To return every document for these searches, set `allow_empty_search`:
 Product.full_text_search('!', allow_empty_search: true)
 ```
 
+### Match Must Be Any or All
+
+`match` now raises `ArgumentError` unless it is `:any` or `:all`. With Mongoid 8 and 9, the undocumented value `:none` returned the documents that did not match. Use a Mongoid query for that instead.
+
 ## Upgrading To 0.6.0
 
 ### Relevance Search Returns Highest-Relevance Results First

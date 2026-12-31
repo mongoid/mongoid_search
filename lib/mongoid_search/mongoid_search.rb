@@ -82,8 +82,13 @@ module Mongoid::Search
     end
 
     def extract_options(options)
+      match = options[:match] || Mongoid::Search.match
+      unless %w[any all].include?(match.to_s)
+        raise ArgumentError, "Invalid match #{match.inspect}, expected :any or :all."
+      end
+
       {
-        match: options[:match] || Mongoid::Search.match,
+        match: match,
         allow_empty_search: options[:allow_empty_search] || Mongoid::Search.allow_empty_search,
         relevant_search: options[:relevant_search] || Mongoid::Search.relevant_search,
         index: options[:index] || :_keywords
