@@ -58,6 +58,10 @@ module Mongoid::Search
   mattr_accessor :minimum_word_size, instance_accessor: false
   @@minimum_word_size = 2
 
+  # Maximum number of keywords in a search, including repeated ones, nil means no limit
+  mattr_accessor :maximum_keywords, instance_accessor: false
+  @@maximum_keywords = nil
+
   # Strip special symbols
   mattr_accessor :strip_symbols, instance_accessor: false
   @@strip_symbols = /[._:;'"`,?|+={}()!@#%^&*<>~$\-\\\/\[\]]/

@@ -240,5 +240,9 @@ Mongoid::Search.setup do |config|
 
   # Minimum word size. Words smaller than it won't be indexed
   config.minimum_word_size = 2
+
+  # Maximum number of keywords in a search, including repeated ones, nil means no limit
+  # Searches with more raise ArgumentError
+  config.maximum_keywords = nil
 end
 ```

@@ -1,6 +1,7 @@
-## 0.7.1 (Next)
+## 0.8.0 (Next)
 
 * [#175](https://github.com/mongoid/mongoid_search/pull/175): Load relevance search results from the database unchanged, and use an aggregation instead of map-reduce - [@dblock](https://github.com/dblock).
+* [#176](https://github.com/mongoid/mongoid_search/pull/176): Add `maximum_keywords` to limit the number of keywords in a search - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ## 0.7.0 (2026/12/31)

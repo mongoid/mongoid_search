@@ -5,7 +5,8 @@ require File.expand_path("#{File.dirname(__FILE__)}/spec_helper")
 describe 'Mass assignment' do
   settings = %i[
     match allow_empty_search relevant_search stem_keywords stem_proc ignore_list
-    regex_search regex ligatures minimum_word_size strip_symbols strip_accents
+    regex_search regex ligatures minimum_word_size maximum_keywords
+    strip_symbols strip_accents
   ]
 
   def define_model(name, *modules)

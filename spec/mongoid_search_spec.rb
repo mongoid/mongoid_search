@@ -540,6 +540,47 @@ describe Mongoid::Search do
     end
   end
 
+  context 'maximum keywords' do
+    before do
+      Mongoid::Search.maximum_keywords = 2
+    end
+
+    after do
+      Mongoid::Search.maximum_keywords = nil
+    end
+
+    it 'allows searches with the maximum number of keywords' do
+      expect(Product.full_text_search('apple iphone')).to eq [@product]
+    end
+
+    it 'raises an error for searches with more keywords' do
+      expect { Product.full_text_search('apple iphone craddle') }.to raise_error(
+        ArgumentError, 'Too many keywords (3), the maximum is 2.'
+      )
+    end
+
+    it 'raises an error for relevance searches with more keywords' do
+      expect { Product.full_text_search('apple iphone craddle', relevant_search: true) }.to raise_error(
+        ArgumentError, 'Too many keywords (3), the maximum is 2.'
+      )
+    end
+
+    it 'counts repeated keywords' do
+      expect { Product.full_text_search('apple apple apple') }.to raise_error(
+        ArgumentError, 'Too many keywords (3), the maximum is 2.'
+      )
+    end
+
+    it 'does not count ignored words' do
+      Mongoid::Search.ignore_list = %w[the]
+      expect(Product.full_text_search('the apple iphone')).to eq [@product]
+    end
+
+    it 'does not limit indexed keywords' do
+      expect(Tag.new(name: 'one two three').tap(&:set_keywords)._keywords).to eq %w[one three two]
+    end
+  end
+
   context 'minimum word size' do
     before(:each) do
       Mongoid::Search.minimum_word_size = 3

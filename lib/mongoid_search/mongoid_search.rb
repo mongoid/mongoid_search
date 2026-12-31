@@ -33,6 +33,8 @@ module Mongoid::Search
       keywords = Util.normalize_keywords(query)
       return empty_search(options) if keywords.empty?
 
+      check_maximum_keywords(keywords)
+
       if options[:relevant_search]
         search_relevant(keywords, options)
       else
@@ -56,6 +58,13 @@ module Mongoid::Search
       self.search_fields ||= {}
 
       (self.search_fields[index] ||= []).concat fields
+    end
+
+    def check_maximum_keywords(keywords)
+      maximum = Mongoid::Search.maximum_keywords
+      return if maximum.nil? || keywords.size <= maximum
+
+      raise ArgumentError, "Too many keywords (#{keywords.size}), the maximum is #{maximum}."
     end
 
     def query(keywords, options)
