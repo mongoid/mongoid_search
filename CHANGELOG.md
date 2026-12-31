@@ -5,6 +5,7 @@
 * [#162](https://github.com/mongoid/mongoid_search/pull/162): Upgrade ruby-gem-release to 0.12.0 - [@dblock](https://github.com/dblock).
 * [#168](https://github.com/mongoid/mongoid_search/pull/168): Run tests in CI with a read-only token - [@dblock](https://github.com/dblock).
 * [#169](https://github.com/mongoid/mongoid_search/pull/169): Return no results for searches without keywords, such as `!`, unless `allow_empty_search` is set (see [UPGRADING](UPGRADING.md)) - [@dblock](https://github.com/dblock).
+* [#170](https://github.com/mongoid/mongoid_search/pull/170): Raise `ArgumentError` when `match` is not `:any` or `:all` - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ## 0.6.0 (2026/11/24)
