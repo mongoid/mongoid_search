@@ -102,45 +102,32 @@ module Mongoid::Search
     end
 
     def search_relevant(keywords, options)
-      results_with_relevance(keywords, options).sort_by { |o| -o['value'] }.map do |r|
-        new(r['_id'].merge(relevance: r['value'])) do |o|
-          # Need to match the actual object
-          o.instance_variable_set('@new_record', false)
-          o._id = r['_id']['_id']
-        end
+      results_with_relevance(keywords, options).sort_by { |o| -o['relevance'] }.map do |r|
+        Mongoid::Factory.from_db(self, r['document']).tap { |o| o.relevance = r['relevance'].to_f }
       end
     end
 
     def results_with_relevance(keywords, options)
-      path = options[:index].to_s.split('.')
+      view = query(keywords, options).context.view
+      pipeline = [{ '$match' => view.filter }]
+      pipeline << { '$sort' => view.sort } if view.sort
+      pipeline << { '$skip' => view.skip } if view.skip
+      pipeline << { '$limit' => view.limit } if view.limit
+      pipeline << { '$project' => { document: '$$ROOT', relevance: relevance_expression(keywords, options[:index]) } }
+      pipeline << { '$match' => { relevance: { '$gt' => 0 } } }
 
-      map = %{
-          function() {
-            var entries = 0;
-            var indexed = this;
-            for(var k = 0; k < path.length && indexed; k++) {
-              indexed = indexed[path[k]];
-            }
-            for(i in keywords) {
-              for(j in indexed) {
-                if(indexed[j] == keywords[i]) {
-                  entries++;
-                }
-              }
-            }
-            if(entries > 0) {
-              emit(this, entries);
-            }
-          }
-      }
+      # The driver does not pass the options of the view, such as its session, to the aggregation by default
+      view.aggregate(pipeline, view.options.dup)
+    end
 
-      reduce = %{
-          function(key, values) {
-            return Array.sum(values);
-          }
-      }
+    # Counts the indexed keywords equal to each searched keyword
+    def relevance_expression(keywords, index)
+      field = "$#{index}"
+      indexed = { '$cond' => [{ '$isArray' => field }, field, []] }
 
-      query(keywords, options).map_reduce(map, reduce).scope(keywords: keywords, path: path).out(inline: 1)
+      { '$sum' => keywords.map do |keyword|
+        { '$size' => { '$filter' => { input: indexed, cond: { '$eq' => ['$$this', { '$literal' => keyword }] } } } }
+      end }
     end
   end
 

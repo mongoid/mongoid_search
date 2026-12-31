@@ -372,6 +372,120 @@ describe Mongoid::Search do
     end
   end
 
+  context 'relevant search results' do
+    let(:results) { Gadget.full_text_search('apple', relevant_search: true) }
+
+    before do
+      @classes = Mongoid::Search.classes.dup
+      stub_const('Gadget', Class.new)
+      Gadget.include Mongoid::Document
+      Gadget.include Mongoid::Search
+      Gadget.field :name
+      Gadget.field :sizes, type: Array
+      Gadget.search_in :name
+      Gadget.define_method(:name=) { |value| super(value.upcase) }
+      @gadget = Gadget.create!(name: 'apple', sizes: [1, :large])
+    end
+
+    after do
+      Gadget.unscoped.delete_all
+      Mongoid::Search.classes.replace(@classes)
+    end
+
+    def store(attributes)
+      Gadget.collection.update_one({ _id: @gadget.id }, { '$set' => attributes })
+    end
+
+    it 'should return stored values without calling setters' do
+      store(name: 'apple')
+      expect(results.map(&:name)).to eq ['apple']
+    end
+
+    it 'should not change the types of stored values' do
+      expect(results.first.sizes).to match [be_an(Integer).and(eq(1)), :large]
+    end
+
+    it 'should not be changed' do
+      expect(results.map(&:changed?)).to eq [false]
+    end
+
+    it 'should support stored fields that the model does not define' do
+      store(removed: 1)
+      expect(results).to eq [@gadget]
+    end
+
+    it 'should return instances of the stored class' do
+      stub_const('Widget', Class.new(Gadget))
+      widget = Widget.create!(name: 'apple')
+      expect(results).to contain_exactly(@gadget, widget)
+      expect(results.map(&:class)).to contain_exactly(Gadget, Widget)
+      expect(Widget.full_text_search('apple', relevant_search: true)).to eq [widget]
+    end
+
+    it 'should apply the conditions, order, offset and limit of the criteria' do
+      ['apple pie', 'apple tart', 'apple cake'].each { |name| Gadget.create!(name: name) }
+      criteria = Gadget.where(:name.ne => 'APPLE').asc(:name).skip(1).limit(1)
+      expect(criteria.full_text_search('apple', relevant_search: true).map(&:name)).to eq ['APPLE PIE']
+    end
+
+    it 'should apply the collation of the criteria' do
+      Gadget.create!(name: 'apple pie')
+      criteria = Gadget.where(name: 'apple pie').collation(locale: 'en', strength: 2)
+      expect(criteria.full_text_search('apple', relevant_search: true).map(&:name)).to eq ['APPLE PIE']
+    end
+
+    context 'with query options' do
+      let(:commands) { [] }
+
+      let(:subscriber) do
+        commands = self.commands
+        Class.new do
+          define_method(:started) { |event| commands << event.command if event.command_name == 'aggregate' }
+          define_method(:succeeded) { |_event| nil }
+          define_method(:failed) { |_event| nil }
+        end.new
+      end
+
+      before { Gadget.collection.client.subscribe(Mongo::Monitoring::COMMAND, subscriber) }
+      after { Gadget.collection.client.unsubscribe(Mongo::Monitoring::COMMAND, subscriber) }
+
+      it 'should use the session' do
+        Gadget.with_session do |session|
+          expect(results).to eq [@gadget]
+          expect(commands.map { |command| command['lsid'] }).to eq [session.session_id]
+        end
+      end
+
+      it 'should apply the time limit and hint of the criteria' do
+        criteria = Gadget.max_time_ms(5000).hint(_id: 1)
+        expect(criteria.full_text_search('apple', relevant_search: true)).to eq [@gadget]
+        expect(commands.first).to include('maxTimeMS' => 5000, 'hint' => { '_id' => 1 })
+      end
+
+      it 'should apply the read preference of the criteria' do
+        allow(Mongo::Collection::View::Aggregation).to receive(:new).and_wrap_original do |original, view, *args|
+          expect(view.read_preference.to_h.symbolize_keys).to eq(mode: :secondary)
+          original.call(view, *args)
+        end
+        expect(Gadget.read(mode: :secondary).full_text_search('apple', relevant_search: true)).to eq [@gadget]
+        expect(Mongo::Collection::View::Aggregation).to have_received(:new)
+      end
+    end
+
+    it 'should count each occurrence of a searched keyword' do
+      expect(Gadget.full_text_search('apple apple', relevant_search: true).map(&:relevance)).to eq [2.0]
+    end
+
+    it 'should not return documents that only match part of a keyword' do
+      expect(Gadget.full_text_search('app', relevant_search: true)).to eq []
+    end
+
+    it 'should skip documents without an array of keywords' do
+      store(_keywords: 'apple')
+      expect(results).to eq []
+    end
+  end
+
   context 'relevant search with other index names' do
     before do
       @classes = Mongoid::Search.classes.dup

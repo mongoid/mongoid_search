@@ -13,6 +13,7 @@ chainable
 CHANGELOG
 Changelog
 chiibis
+cond
 config
 craddl
 CRADDLE
@@ -24,6 +25,7 @@ descript
 dirname
 downcase
 ElasticSearch
+eq
 Fahrzeug
 fahrzeug
 Gemfile
@@ -39,9 +41,12 @@ iph
 ipho
 iphon
 iphone
+isArray
 JRuby
 kílográm
 localizations
+lsid
+maxTimeMS
 md
 mobil
 mongodb
