@@ -1,6 +1,6 @@
 # Upgrading
 
-## Upgrading To 0.6.1
+## Upgrading To 0.7.0
 
 ### Searches Without Keywords Return No Results
 
