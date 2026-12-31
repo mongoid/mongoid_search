@@ -28,6 +28,7 @@ Fahrzeug
 fahrzeug
 Gemfile
 gemspec
+GHSA
 Github
 ignorelist
 imac

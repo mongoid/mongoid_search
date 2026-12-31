@@ -18,6 +18,21 @@ Product.full_text_search('!', allow_empty_search: true)
 
 `match` now raises `ArgumentError` unless it is `:any` or `:all`. With Mongoid 8 and 9, the undocumented value `:none` returned the documents that did not match. Use a Mongoid query for that instead.
 
+### Search Settings Are No Longer Available on Documents
+
+This release fixes a security issue, [GHSA-x6g8-8vcf-58wf](https://github.com/mongoid/mongoid_search/security/advisories/GHSA-x6g8-8vcf-58wf). Mass assignment with unfiltered input could change `search_fields` and the `Mongoid::Search` settings for the whole process.
+
+Documents no longer have a `search_fields=` method, or methods to read or change settings such as `match` and `minimum_word_size`. Passing these names to `new`, `assign_attributes`, or `update` now raises an error, usually `Mongoid::Errors::UnknownAttribute`, unless the model includes `Mongoid::Attributes::Dynamic`, which stores them as ordinary attributes.
+
+Use the module to read or change settings:
+
+```ruby
+Mongoid::Search.minimum_word_size
+Mongoid::Search.minimum_word_size = 3
+```
+
+Reading `search_fields` on a document, and reading or changing it on a model class, still work.
+
 ## Upgrading To 0.6.0
 
 ### Relevance Search Returns Highest-Relevance Results First

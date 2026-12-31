@@ -6,27 +6,27 @@ require 'mongoid_search/railtie' if defined?(Rails)
 
 module Mongoid::Search
   ## Default matching type. Match :any or :all searched keywords
-  mattr_accessor :match
+  mattr_accessor :match, instance_accessor: false
   @@match = :any
 
   ## If true, an empty search will return all objects
-  mattr_accessor :allow_empty_search
+  mattr_accessor :allow_empty_search, instance_accessor: false
   @@allow_empty_search = false
 
   ## If true, will search with relevance information
-  mattr_accessor :relevant_search
+  mattr_accessor :relevant_search, instance_accessor: false
   @@relevant_search = false
 
   ## Stem keywords
-  mattr_accessor :stem_keywords
+  mattr_accessor :stem_keywords, instance_accessor: false
   @@stem_keywords = false
 
   ## Stem procedure
-  mattr_accessor :stem_proc
+  mattr_accessor :stem_proc, instance_accessor: false
   @@stem_proc = proc { |word| word.stem }
 
   ## Words to ignore
-  mattr_accessor :ignore_list
+  mattr_accessor :ignore_list, instance_accessor: false
   @@ignore_list = []
 
   ## An array of words
@@ -36,11 +36,11 @@ module Mongoid::Search
   # @@ignore_list = YAML.load(File.open(File.dirname(__FILE__) + '/config/ignorelist.yml'))["ignorelist"]
 
   ## Search using regex (slower)
-  mattr_accessor :regex_search
+  mattr_accessor :regex_search, instance_accessor: false
   @@regex_search = true
 
   ## Regex to search
-  mattr_accessor :regex
+  mattr_accessor :regex, instance_accessor: false
 
   ## Match partial words on both sides (slower)
   @@regex = proc { |query| /#{query}/ }
@@ -51,19 +51,19 @@ module Mongoid::Search
 
   # Ligatures to be replaced
   # http://en.wikipedia.org/wiki/Typographic_ligature
-  mattr_accessor :ligatures
+  mattr_accessor :ligatures, instance_accessor: false
   @@ligatures = { 'œ' => 'oe', 'æ' => 'ae', 'ꜵ' => 'ao' }
 
   # Minimum word size. Words smaller than it won't be indexed
-  mattr_accessor :minimum_word_size
+  mattr_accessor :minimum_word_size, instance_accessor: false
   @@minimum_word_size = 2
 
   # Strip special symbols
-  mattr_accessor :strip_symbols
+  mattr_accessor :strip_symbols, instance_accessor: false
   @@strip_symbols = /[._:;'"`,?|+={}()!@#%^&*<>~$\-\\\/\[\]]/
 
   # Strip accents
-  mattr_accessor :strip_accents
+  mattr_accessor :strip_accents, instance_accessor: false
   @@strip_accents = /[^\s\p{Alnum}]/
 
   def self.setup

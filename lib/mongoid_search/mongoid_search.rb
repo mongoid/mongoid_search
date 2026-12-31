@@ -4,7 +4,7 @@ module Mongoid::Search
   extend ActiveSupport::Concern
 
   included do
-    cattr_accessor :search_fields
+    cattr_accessor :search_fields, instance_writer: false
     @@classes ||= []
     @@classes << self
   end
