@@ -1,5 +1,19 @@
 # Upgrading
 
+## Upgrading To 0.6.1
+
+### Searches Without Keywords Return No Results
+
+A search with no usable keywords, such as `!`, a single letter, or only ignored words, is now treated like a blank search. It returns no results by default. Previously, it returned every document, except in relevance search.
+
+Blank searches and searches without keywords now return an empty criteria instead of an empty array, so they can be chained like any other search. Relevance search still returns an array.
+
+To return every document for these searches, set `allow_empty_search`:
+
+```ruby
+Product.full_text_search('!', allow_empty_search: true)
+```
+
 ## Upgrading To 0.6.0
 
 ### Relevance Search Returns Highest-Relevance Results First

@@ -142,7 +142,7 @@ Product.full_text_search('apple motorola', match: :all).size
 ### Allow Empty Search
 
 * `true` - will return `Model.all`
-* `false` - will return `[]`
+* `false` - will return no results
 
 Default is `false`.
 
@@ -150,6 +150,8 @@ Default is `false`.
 Product.full_text_search('', allow_empty_search: true).size
 # => 1
 ```
+
+This also applies to searches without usable keywords, such as `!` or a single letter. By default, they return no results.
 
 ### Relevant Search
 
@@ -167,7 +169,7 @@ Please note that relevant_search will return an Array and not a Criteria object.
 
 Results are ordered by decreasing numeric relevance (the number of matching indexed keywords). This option uses MongoDB map-reduce, which is deprecated upstream and requires server-side JavaScript.
 
-Upgrading from an earlier release? See [UPGRADING](UPGRADING.md) for the relevance ordering change in 0.6.0.
+Upgrading from an earlier release? See [UPGRADING](UPGRADING.md).
 
 ### Index
 
