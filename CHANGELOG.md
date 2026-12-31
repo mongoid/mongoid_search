@@ -1,3 +1,7 @@
+## 0.7.1 (Next)
+
+* Your contribution here.
+
 ## 0.7.0 (2026/12/31)
 
 * [#163](https://github.com/mongoid/mongoid_search/pull/163): Update danger-pr-comment to 0.4.0 - [@dblock](https://github.com/dblock).
