@@ -372,6 +372,35 @@ describe Mongoid::Search do
     end
   end
 
+  context 'relevant search with other index names' do
+    before do
+      @classes = Mongoid::Search.classes.dup
+      stub_const('Gadget', Class.new)
+      Gadget.include Mongoid::Document
+      Gadget.include Mongoid::Search
+      Gadget.field :name
+      Gadget.field :details, type: Hash
+      Gadget.search_in :name, index: :'search-keywords'
+      Gadget.create!(name: 'apple', details: { words: %w[apple] })
+      Gadget.create!(name: 'apple imac', details: { words: %w[apple imac] })
+    end
+
+    after do
+      Gadget.delete_all
+      Mongoid::Search.classes.replace(@classes)
+    end
+
+    it 'should support a name that is not a JavaScript identifier' do
+      results = Gadget.full_text_search('apple imac', index: :'search-keywords', relevant_search: true)
+      expect(results.map(&:relevance)).to eq [2, 1]
+    end
+
+    it 'should support a nested field' do
+      results = Gadget.full_text_search('apple imac', index: 'details.words', relevant_search: true)
+      expect(results.map(&:relevance)).to eq [2, 1]
+    end
+  end
+
   context 'when using methods for keywords' do
     it 'should set the _keywords from methods' do
       expect(@tags.first._keywords).to include 'amazing'

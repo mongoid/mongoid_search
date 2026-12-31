@@ -112,12 +112,18 @@ module Mongoid::Search
     end
 
     def results_with_relevance(keywords, options)
+      path = options[:index].to_s.split('.')
+
       map = %{
           function() {
             var entries = 0;
+            var indexed = this;
+            for(var k = 0; k < path.length && indexed; k++) {
+              indexed = indexed[path[k]];
+            }
             for(i in keywords) {
-              for(j in this.#{options[:index]}) {
-                if(this.#{options[:index]}[j] == keywords[i]) {
+              for(j in indexed) {
+                if(indexed[j] == keywords[i]) {
                   entries++;
                 }
               }
@@ -134,7 +140,7 @@ module Mongoid::Search
           }
       }
 
-      query(keywords, options).map_reduce(map, reduce).scope(keywords: keywords).out(inline: 1)
+      query(keywords, options).map_reduce(map, reduce).scope(keywords: keywords, path: path).out(inline: 1)
     end
   end
 
